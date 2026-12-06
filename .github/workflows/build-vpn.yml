@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build VPN Client
 
 on:
   push:
@@ -20,11 +20,19 @@ jobs:
       - name: Install PyInstaller
         run: pip install pyinstaller
 
-      - name: Build EXE
+      - name: Build GUI EXE
         run: pyinstaller --onefile --noconsole vpn_gui.py
 
-      - name: Upload EXE artifact
+      - name: Download Xray-core (Windows 7 compatible build)
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/XTLS/Xray-core/releases/download/v1.8.4/Xray-windows-64.zip" -OutFile xray.zip
+          Expand-Archive -Path xray.zip -DestinationPath xray_extracted
+          Copy-Item xray_extracted\xray.exe dist\xray.exe
+
+      - name: Upload client artifact
         uses: actions/upload-artifact@v4
         with:
-          name: prank-exe
-          path: dist/prank.exe
+          name: vpn-client
+          path: |
+            dist/vpn_gui.exe
+            dist/xray.exe
